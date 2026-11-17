@@ -1,26 +1,25 @@
 
-# 🕒 Digitální hodiny s ESP8266
+<div align="center">
 
-Maturitní projekt zaměřený na návrh a výrobu digitálních hodin s využitím mikrokontroléru **NodeMCU ESP8266**, Wi-Fi připojení a čtyř velkých 7segmentových LED displejů.
+# 🕒 Digitální hodiny ESP8266
 
-<p align="center">
-  <img src="images/hodiny.png" alt="Finální podoba digitálních hodin" width="600">
-</p>
+**Maturitní projekt | 2023**
 
-<p align="center">
-  <strong>Maturitní projekt 2023</strong><br>
-  VOŠ, SPŠ a JŠ Kutná Hora
-</p>
+Digitální hodiny s automatickou synchronizací času přes Wi-Fi a čtyřmi 7segmentovými LED displeji.
+
+**Aleš Tlučhoř**  
+VOŠ, SPŠ a JŠ Kutná Hora  
+Elektrotechnika – automatizace
+
+</div>
 
 ---
 
 ## 📖 O projektu
 
-Cílem projektu bylo navrhnout a sestavit funkční digitální hodiny, které získávají aktuální čas z internetu pomocí protokolu NTP a použití RTC DS3231.
+Cílem projektu bylo navrhnout a sestavit digitální hodiny řízené mikrokontrolérem **NodeMCU ESP8266**. Aktuální čas se získává prostřednictvím Wi-Fi pomocí protokolu NTP a zobrazuje se na čtyřech červených 7segmentových displejích.
 
-Hodiny jsou řízeny vývojovou deskou **NodeMCU ESP8266**, která se připojuje k Wi-Fi síti. Čas je zobrazován na čtyřech červených 7segmentových LED displejích se společnou anodou.
-
-Součástí projektu bylo také vytvoření elektrického schématu, návrh a výroba plošného spoje (DPS), naprogramování mikrokontroléru a návrh vlastní krabičky pro 3D tisk.
+Součástí projektu je vlastní elektrické schéma, návrh a výroba plošného spoje, programování mikrokontroléru a 3D návrh krabičky.
 
 ## ⚙️ Použité součástky
 
@@ -28,124 +27,99 @@ Součástí projektu bylo také vytvoření elektrického schématu, návrh a v�
 |:---:|---|
 | 1× | NodeMCU ESP8266 (ESP-12E) |
 | 1× | RTC modul DS3231 se záložní baterií |
-| 4× | Dekodér BCD na 7segmentový kód 4543 |
-| 4× | 7segmentový LED displej SA15-11SRWA, společná anoda |
+| 4× | Dekodér BCD 4543 |
+| 4× | 7segmentový LED displej SA15-11SRWA |
 | 28× | Rezistor 220 Ω |
 | 1× | Rezistor 10 kΩ |
 | 4× | Patice pro integrované obvody |
-| 1× | Vlastní plošný spoj |
-| 1× | 3D tištěná krabička |
 
-## 🧠 Princip fungování
+## 💡 Princip fungování
 
 1. ESP8266 se připojí k Wi-Fi síti.
-2. Pomocí NTP získá aktuální čas ze serveru `pool.ntp.org`.
-3. Program rozdělí čas na jednotlivé číslice hodin a minut.
-4. Jednotlivé číslice převede do BCD kódu.
-5. Dekodéry 4543 převedou BCD kód na signály pro jednotlivé segmenty displejů.
-6. Na displejích se zobrazí aktuální čas ve formátu HH:MM.
+2. Pomocí NTP získá aktuální čas z internetového serveru.
+3. Čas rozdělí na jednotlivé číslice hodin a minut.
+4. Číslice převede do BCD kódu.
+5. Dekodéry 4543 převedou BCD hodnoty na signály pro jednotlivé segmenty displejů.
 
-## 🌐 Použité technologie a protokoly
+## 🌐 Použité technologie
 
-### I2C – Inter-Integrated Circuit
+- **I2C** – dvouvodičová sériová sběrnice využívající signály SDA (data) a SCL (hodinový signál). V projektu slouží pro komunikaci s RTC modulem DS3231.
+- **NTP (Network Time Protocol)** – protokol pro synchronizaci času přes internet. ESP8266 získává čas ze serveru `pool.ntp.org`.
+- **Wi-Fi** – bezdrátové připojení mikrokontroléru k internetu.
 
-I2C je sériová komunikační sběrnice určená pro komunikaci mezi mikrokontrolérem a periferními zařízeními.
+## 💻 Program a knihovny
 
-Pro přenos dat využívá pouze dva signální vodiče:
-
-- **SDA** – přenos dat.
-- **SCL** – hodinový signál.
-
-ESP8266 vystupuje v roli hlavního zařízení (Master) a RTC DS3231 jako podřízené zařízení (Slave). Kromě signálních vodičů je potřeba také napájení a GND.
-
-### NTP – Network Time Protocol
-
-NTP je síťový protokol, který slouží k synchronizaci času zařízení prostřednictvím internetu.
-
-ESP8266 se připojí k Wi-Fi a prostřednictvím NTP klienta získává aktuální čas z internetového časového serveru. V projektu je využit server `pool.ntp.org`.
-
-## 💻 Programové vybavení
-
-Program je vytvořen v jazyce C++ pro prostředí **Arduino IDE**.
+Program je napsán v jazyce **C++** v prostředí Arduino IDE.
 
 Použité knihovny:
 
-- `Wire.h` – komunikace po I2C.
-- `RTClib.h` – komunikace s RTC modulem DS3231.
-- `ESP8266WiFi.h` – připojení k Wi-Fi.
-- `NTPClient.h` – získávání času pomocí NTP.
-- `WiFiUdp.h` – UDP komunikace.
+| Knihovna | Využití |
+|---|---|
+| `Wire.h` | Komunikace přes I2C. |
+| `RTClib.h` | Práce s RTC modulem DS3231. |
+| `ESP8266WiFi.h` | Připojení k Wi-Fi. |
+| `NTPClient.h` | Získávání aktuálního času přes NTP. |
+| `WiFiUdp.h` | UDP komunikace pro NTP. |
 
-### Nahrání programu
+### Hlavní části programu
 
-1. Otevři soubor `Program_Hodiny/Program_Hodiny.ino` v Arduino IDE.
-2. Nainstaluj podporu desek ESP8266 a potřebné knihovny.
-3. Uprav název a heslo Wi-Fi v proměnných `ssid` a `password`.
-4. Vyber desku NodeMCU 1.0 (ESP-12E Module).
-5. Připoj ESP8266 přes USB a nahraj program.
+- **`setup()`** – nastavení výstupních pinů, inicializace RTC, připojení k Wi-Fi a spuštění NTP klienta.
+- **`loop()`** – pravidelná aktualizace času a jeho zobrazování na displejích.
+- **BCD převod** – rozdělení hodin a minut na čtyři samostatné číslice.
+- **Řízení displejů** – pomocí pinů C0–C3 se odesílá BCD hodnota a signály LE1–LE4 vybírají příslušný displej.
 
 ## 🔧 Návrh a výroba
 
-Elektrické schéma a návrh plošného spoje byly vytvořeny v programu **KiCad**.
+Elektrické schéma a plošný spoj byly navrženy v programu **KiCad**. DPS byla vyrobena fotocestou, vyvrtána a osazena součástkami.
 
-Plošný spoj byl vyroben fotocestou, následně vyvrtán a osazen jednotlivými součástkami.
+Krabička byla navržena v programu Tinkercad a vyrobena pomocí 3D tisku.
 
-Pro výsledné zařízení byla v programu **Tinkercad** navržena vlastní krabička, která byla následně vyrobena pomocí 3D tisku.
+## 📸 Fotogalerie
 
-### Schéma a návrh DPS v KiCadu
-
-<details>
-<summary>📐 Zobrazit schéma a návrhy plošného spoje</summary>
-
-**Elektrické schéma zapojení**
+### Finální podoba hodin
 
 <p align="center">
-  <img src="images/schema_kicad.png" alt="Schéma zapojení v KiCadu" width="850">
+  <img src="images/hodiny.png" width="75%" alt="Finální digitální hodiny">
 </p>
 
-**Návrh plošného spoje**
+### Elektrické schéma a návrh DPS
 
 <p align="center">
-  <img src="images/schema_kicad2.png" alt="Návrh DPS v KiCadu" width="850">
+  <img src="images/schema_kicad.png" width="90%" alt="Elektrické schéma">
+  <br><em>Elektrické schéma zapojení</em>
 </p>
-
-**Vrstvy a vodivé spoje**
 
 <p align="center">
-  <img src="images/schema_kicad3.png" alt="Návrh vodivých cest DPS" width="850">
+  <img src="images/schema_kicad2.png" width="90%" alt="Návrh DPS">
+  <br><em>Návrh plošného spoje</em>
 </p>
-
-**3D návrh plošného spoje**
 
 <p align="center">
-  <img src="images/schema_kicad4.png" alt="3D návrh DPS v KiCadu" width="850">
+  <img src="images/schema_kicad3.png" width="90%" alt="Vodivé cesty DPS">
+  <br><em>Rozložení vodivých cest</em>
 </p>
-
-**Osazení součástek – návrh**
 
 <p align="center">
-  <img src="images/schema_kicad5.png" alt="Rozmístění součástek na DPS" width="850">
+  <img src="images/schema_kicad4.png" width="90%" alt="3D návrh DPS">
+  <br><em>3D náhled plošného spoje</em>
 </p>
-
-</details>
-
-### Výroba plošného spoje
 
 <p align="center">
-  <img src="images/plosny_spoj.jpeg" alt="Vyrobený plošný spoj" width="550">
+  <img src="images/schema_kicad5.png" width="90%" alt="Rozmístění součástek">
+  <br><em>Rozmístění součástek na DPS</em>
 </p>
 
-### Osazená elektronika
+### Výroba a osazení
 
 <p align="center">
-  <img src="images/osazeny_plosny_spoj.png" alt="Osazený plošný spoj s displeji a ESP8266" width="850">
+  <img src="images/plosny_spoj.jpeg" width="90%" alt="Vyrobený plošný spoj">
+  <br><em>Vyrobený plošný spoj</em>
 </p>
 
-## 🏁 Výsledek projektu
-
-Výsledkem je vlastní sestavené zařízení se čtyřmi velkými červenými 7segmentovými displeji, řídicí deskou ESP8266 a bezdrátovým získáváním času.
-
-Projekt propojuje znalosti z oblasti elektroniky, číslicové techniky, programování mikrokontrolérů, návrhu plošných spojů a 3D modelování.
+<p align="center">
+  <img src="images/osazeny_plosny_spoj.png" width="90%" alt="Osazený plošný spoj">
+  <br><em>Osazená elektronika a displeje</em>
+</p>
 
 ---
 
@@ -153,8 +127,7 @@ Projekt propojuje znalosti z oblasti elektroniky, číslicové techniky, program
 
 **Aleš Tlučhoř**
 
-- **Škola:** VOŠ, SPŠ a JŠ Kutná Hora
-- **Obor:** Elektrotechnika – automatizace
-- **Rok:** 2023
+VOŠ, SPŠ a JŠ Kutná Hora  
+Obor: Elektrotechnika – automatizace  
+Rok: 2023
 
----
